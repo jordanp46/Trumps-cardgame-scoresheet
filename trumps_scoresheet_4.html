@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trumps Scoresheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --card: #f5f5f5;
+    --border: #ddd;
+    --gold: #b8860b;
+    --gold-light: #a0720a;
+    --red: #c0392b;
+    --text: #1a1a1a;
+    --muted: #888;
+    --green: #1a7a3a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .suits {
+    font-size: 22px;
+    letter-spacing: 10px;
+    margin-bottom: 8px;
+  }
+  .suits .red { color: var(--red); }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 7vw, 48px);
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .players-bar {
+    display: grid;
+    grid-template-columns: 48px repeat(4, 1fr);
+    gap: 2px;
+    margin-bottom: 2px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    padding: 8px 0 6px;
+  }
+
+  .player-header {
+    background: var(--gold);
+    color: var(--bg);
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 13px;
+    text-align: center;
+    padding: 10px 4px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  .round-label {
+    background: var(--border);
+    color: var(--muted);
+    font-size: 9px;
+    text-align: center;
+    padding: 10px 2px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .col-headers {
+    display: grid;
+    grid-template-columns: 48px repeat(4, 1fr);
+    gap: 2px;
+    margin-bottom: 6px;
+  }
+
+  .col-sub {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+  }
+
+  .col-sub span {
+    background: #ececec;
+    color: var(--muted);
+    font-size: 8px;
+    text-align: center;
+    padding: 4px 2px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-radius: 2px;
+  }
+
+  .col-sub span.score-label {
+    color: var(--gold);
+  }
+
+  .blank-corner { background: transparent; }
+
+  .round-row {
+    display: grid;
+    grid-template-columns: 48px repeat(4, 1fr);
+    gap: 2px;
+    margin-bottom: 2px;
+  }
+
+  .round-num {
+    background: var(--card);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    padding: 4px 2px;
+  }
+
+  .rnum {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .rcards {
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .player-cell {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+  }
+
+  .cell {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    min-height: 38px;
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .cell:focus-within {
+    border-color: var(--gold);
+    background: #fffbe6;
+  }
+
+  .cell input {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    text-align: center;
+    padding: 4px 2px;
+    cursor: pointer;
+  }
+
+  .cell input::placeholder { color: var(--border); font-size: 11px; }
+
+  .score-cell {
+    background: #ececec;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color 0.2s, background 0.2s;
+  }
+
+  .score-cell.hit {
+    color: var(--green);
+    background: #eaffee;
+    border-color: #a0d8b0;
+  }
+
+  .score-cell.miss {
+    color: var(--red);
+    background: #fff0f0;
+    border-color: #f0b0b0;
+  }
+
+  .divider {
+    grid-column: 1 / -1;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.15;
+    margin: 6px 0;
+  }
+
+  .totals-bar {
+    display: grid;
+    grid-template-columns: 48px repeat(4, 1fr);
+    gap: 2px;
+    margin-top: 12px;
+    position: sticky;
+    bottom: 0;
+    background: var(--bg);
+    padding: 8px 0 4px;
+  }
+
+  .total-label {
+    background: var(--gold);
+    color: var(--bg);
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 11px;
+    text-align: center;
+    padding: 12px 4px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .total-score {
+    background: var(--card);
+    border: 2px solid var(--gold);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold-light);
+    padding: 12px 4px;
+    transition: all 0.3s;
+  }
+
+  .total-score.leading {
+    background: #fffbe6;
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(184, 134, 11, 0.2);
+  }
+
+  .reset-btn {
+    display: block;
+    margin: 24px auto 0;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 24px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .reset-btn:hover {
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .scoring-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    margin-top: 20px;
+    text-transform: uppercase;
+  }
+  .scoring-note span { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="suits">
+    <span class="red">♥</span> ♠ <span class="red">♦</span> ♣
+  </div>
+  <h1>Trumps</h1>
+  <div class="subtitle">Up & Down the River</div>
+</header>
+
+<div class="players-bar">
+  <div class="round-label">Rnd</div>
+  <div class="player-header">Jake</div>
+  <div class="player-header">Niall</div>
+  <div class="player-header">Jordan</div>
+  <div class="player-header">Chessie</div>
+</div>
+
+<div class="col-headers">
+  <div></div>
+  <div class="col-sub">
+    <span>Bid</span><span>Won</span><span class="score-label">Pts</span>
+  </div>
+  <div class="col-sub">
+    <span>Bid</span><span>Won</span><span class="score-label">Pts</span>
+  </div>
+  <div class="col-sub">
+    <span>Bid</span><span>Won</span><span class="score-label">Pts</span>
+  </div>
+  <div class="col-sub">
+    <span>Bid</span><span>Won</span><span class="score-label">Pts</span>
+  </div>
+</div>
+
+<div id="rounds-container"></div>
+
+<div class="totals-bar">
+  <div class="total-label">Total</div>
+  <div class="total-score" id="total-0">0</div>
+  <div class="total-score" id="total-1">0</div>
+  <div class="total-score" id="total-2">0</div>
+  <div class="total-score" id="total-3">0</div>
+</div>
+
+<p class="scoring-note">Every trick: <span>1 pt</span> &nbsp;|&nbsp; Hit bid bonus: <span>+7 pts</span></p>
+
+<button class="reset-btn" onclick="resetAll()">Reset Game</button>
+
+<script>
+  const ROUNDS = [];
+  for (let i = 1; i <= 7; i++) ROUNDS.push(i);
+  for (let i = 6; i >= 1; i--) ROUNDS.push(i);
+
+  const players = ['Jake', 'Niall', 'Jordan', 'Chessie'];
+  const container = document.getElementById('rounds-container');
+
+  // State: bids[round][player], won[round][player]
+  const bids = Array(ROUNDS.length).fill(null).map(() => Array(4).fill(''));
+  const won  = Array(ROUNDS.length).fill(null).map(() => Array(4).fill(''));
+
+  function calcScore(b, w) {
+    if (b === '' || w === '') return null;
+    const bi = parseInt(b), wi = parseInt(w);
+    if (isNaN(bi) || isNaN(wi)) return null;
+    return bi === wi ? 7 + wi : wi;
+  }
+
+  function updateTotals() {
+    const totals = [0, 0, 0, 0];
+    for (let r = 0; r < ROUNDS.length; r++) {
+      for (let p = 0; p < 4; p++) {
+        const s = calcScore(bids[r][p], won[r][p]);
+        if (s !== null) totals[p] += s;
+      }
+    }
+    const max = Math.max(...totals);
+    for (let p = 0; p < 4; p++) {
+      const el = document.getElementById(`total-${p}`);
+      el.textContent = totals[p];
+      el.classList.toggle('leading', totals[p] === max && totals[p] > 0);
+    }
+  }
+
+  function updateScoreCell(r, p) {
+    const cell = document.getElementById(`score-${r}-${p}`);
+    const s = calcScore(bids[r][p], won[r][p]);
+    if (s === null) {
+      cell.textContent = '—';
+      cell.className = 'score-cell';
+    } else if (s > 0) {
+      cell.textContent = s;
+      cell.className = 'score-cell hit';
+    } else {
+      cell.textContent = '0';
+      cell.className = 'score-cell miss';
+    }
+    updateTotals();
+  }
+
+  function buildRounds() {
+    container.innerHTML = '';
+    let prevGroup = null;
+
+    for (let r = 0; r < ROUNDS.length; r++) {
+      const cards = ROUNDS[r];
+      const group = cards;
+
+      if (r === 7) {
+        const div = document.createElement('div');
+        div.className = 'divider';
+        container.appendChild(div);
+      }
+
+      const row = document.createElement('div');
+      row.className = 'round-row';
+
+      // Round number cell
+      const rnum = document.createElement('div');
+      rnum.className = 'round-num';
+      rnum.innerHTML = `<span class="rnum">${r + 1}</span><span class="rcards">${cards}c</span>`;
+      row.appendChild(rnum);
+
+      for (let p = 0; p < 4; p++) {
+        const pcell = document.createElement('div');
+        pcell.className = 'player-cell';
+
+        // Bid
+        const bidCell = document.createElement('div');
+        bidCell.className = 'cell';
+        const bidInput = document.createElement('input');
+        bidInput.type = 'number';
+        bidInput.min = 0;
+        bidInput.max = cards;
+        bidInput.placeholder = '—';
+        bidInput.value = bids[r][p];
+        bidInput.addEventListener('input', (e) => {
+          bids[r][p] = e.target.value;
+          updateScoreCell(r, p);
+        });
+        bidCell.appendChild(bidInput);
+
+        // Won
+        const wonCell = document.createElement('div');
+        wonCell.className = 'cell';
+        const wonInput = document.createElement('input');
+        wonInput.type = 'number';
+        wonInput.min = 0;
+        wonInput.max = cards;
+        wonInput.placeholder = '—';
+        wonInput.value = won[r][p];
+        wonInput.addEventListener('input', (e) => {
+          won[r][p] = e.target.value;
+          updateScoreCell(r, p);
+        });
+        wonCell.appendChild(wonInput);
+
+        // Score
+        const scoreCell = document.createElement('div');
+        scoreCell.className = 'score-cell';
+        scoreCell.id = `score-${r}-${p}`;
+        scoreCell.textContent = '—';
+
+        pcell.appendChild(bidCell);
+        pcell.appendChild(wonCell);
+        pcell.appendChild(scoreCell);
+        row.appendChild(pcell);
+      }
+
+      container.appendChild(row);
+    }
+  }
+
+  function resetAll() {
+    if (!confirm('Reset the entire game?')) return;
+    for (let r = 0; r < ROUNDS.length; r++) {
+      for (let p = 0; p < 4; p++) {
+        bids[r][p] = '';
+        won[r][p] = '';
+      }
+    }
+    buildRounds();
+    updateTotals();
+  }
+
+  buildRounds();
+  updateTotals();
+</script>
+</body>
+</html>
